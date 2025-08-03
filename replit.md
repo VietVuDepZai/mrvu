@@ -6,7 +6,11 @@ This is a full-stack web application for work order and technician management, b
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- Preferred communication style: Simple, everyday language
+- Application name: MrVu CRM  
+- Language: Vietnamese
+- Authentication: Login/Signup required
+- Access control: Users can only access data from their assigned region
 
 ## System Architecture
 
@@ -43,9 +47,12 @@ The application uses PostgreSQL with the following main entities:
 - **Query Invalidation**: Automatic cache updates after mutations using TanStack Query
 
 ### Authentication & Authorization
+- Full authentication system with login/signup pages
+- Session-based authentication with Express sessions
 - Position-based role system with numeric codes for hierarchical permissions
 - User status tracking (active/inactive)
-- Regional access control for geographic-based permissions
+- Regional access control - users can only access data from their assigned region
+- Vietnamese language interface throughout the application
 
 ## External Dependencies
 

@@ -1,7 +1,15 @@
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Menu, Search, Bell, Plus } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Menu, Search, Bell, Plus, User, LogOut, Settings } from "lucide-react";
+import { useAuth } from "@/contexts/auth-context";
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -10,25 +18,30 @@ interface HeaderProps {
 const getPageTitle = (pathname: string) => {
   switch (pathname) {
     case "/":
-      return "Dashboard";
+      return "Trang chủ";
     case "/orders":
-      return "Orders";
+      return "Đơn hàng";
     case "/customers":
-      return "Customers";
+      return "Khách hàng";
     case "/users":
-      return "Users & Staff";
+      return "Người dùng";
     case "/assignments":
-      return "Work Assignments";
+      return "Phân công công việc";
     case "/branches":
-      return "Branches & Regions";
+      return "Chi nhánh & Khu vực";
     default:
-      return "Dashboard";
+      return "Trang chủ";
   }
 };
 
 export default function Header({ onMenuClick }: HeaderProps) {
   const [location] = useLocation();
+  const { user, logout } = useAuth();
   const pageTitle = getPageTitle(location);
+
+  const handleLogout = async () => {
+    await logout();
+  };
 
   return (
     <header className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
@@ -53,7 +66,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
             </div>
             <Input
               type="text"
-              placeholder="Search orders, customers..."
+              placeholder="Tìm kiếm đơn hàng, khách hàng..."
               className="w-80 pl-10"
             />
           </div>
@@ -69,8 +82,43 @@ export default function Header({ onMenuClick }: HeaderProps) {
           {/* Quick Actions */}
           <Button className="flex items-center space-x-2">
             <Plus className="w-4 h-4" />
-            <span>New Order</span>
+            <span>Đơn hàng mới</span>
           </Button>
+
+          {/* User Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback>
+                    {user?.firstName?.[0]}{user?.lastName?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+              <div className="flex items-center justify-start gap-2 p-2">
+                <div className="flex flex-col space-y-1 leading-none">
+                  <p className="font-medium">{user?.firstName} {user?.lastName}</p>
+                  <p className="w-[200px] truncate text-sm text-muted-foreground">
+                    {user?.email}
+                  </p>
+                </div>
+              </div>
+              <DropdownMenuItem>
+                <User className="mr-2 h-4 w-4" />
+                <span>Hồ sơ cá nhân</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Cài đặt</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Đăng xuất</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

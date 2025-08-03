@@ -20,17 +20,17 @@ interface SidebarProps {
 }
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: Home },
-  { name: "Orders", href: "/orders", icon: ShoppingCart },
-  { name: "Customers", href: "/customers", icon: Users },
-  { name: "Users & Staff", href: "/users", icon: Bus },
-  { name: "Work Assignments", href: "/assignments", icon: ListTodo },
-  { name: "Branches & Regions", href: "/branches", icon: Building },
+  { name: "Trang chủ", href: "/", icon: Home },
+  { name: "Đơn hàng", href: "/orders", icon: ShoppingCart },
+  { name: "Khách hàng", href: "/customers", icon: Users },
+  { name: "Người dùng", href: "/users", icon: Bus },
+  { name: "Phân công công việc", href: "/assignments", icon: ListTodo },
+  { name: "Chi nhánh & Khu vực", href: "/branches", icon: Building },
 ];
 
 const analyticsNav = [
-  { name: "Reports", href: "/reports", icon: ChartBar },
-  { name: "Data Export", href: "/export", icon: Download },
+  { name: "Báo cáo", href: "/reports", icon: ChartBar },
+  { name: "Xuất dữ liệu", href: "/export", icon: Download },
 ];
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
@@ -51,8 +51,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               <ChartLine className="text-white text-lg" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">CRM Pro</h1>
-              <p className="text-xs text-gray-500">Business Management</p>
+              <h1 className="text-xl font-bold text-gray-900">MrVu CRM</h1>
+              <p className="text-xs text-gray-500">Quản lý doanh nghiệp</p>
             </div>
           </div>
         </div>

@@ -1,6 +1,12 @@
 import { apiRequest } from "./queryClient";
 
 export const api = {
+  // Authentication
+  login: (data: { username: string; password: string }) => 
+    apiRequest("POST", "/api/auth/login", data),
+  register: (data: any) => apiRequest("POST", "/api/auth/register", data),
+  logout: () => apiRequest("POST", "/api/auth/logout", {}),
+
   // Stats
   getStats: () => fetch("/api/stats").then(res => res.json()),
 

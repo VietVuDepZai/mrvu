@@ -13,21 +13,21 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, user: Partial<InsertUser>): Promise<User>;
   deleteUser(id: string): Promise<void>;
-  getUsers(): Promise<User[]>;
+  getUsers(userRegionId?: string): Promise<User[]>;
 
-  // Customer operations
+  // Customer operations  
   getCustomer(id: string): Promise<Customer | undefined>;
   createCustomer(customer: InsertCustomer): Promise<Customer>;
   updateCustomer(id: string, customer: Partial<InsertCustomer>): Promise<Customer>;
   deleteCustomer(id: string): Promise<void>;
-  getCustomers(): Promise<Customer[]>;
+  getCustomers(userRegionId?: string): Promise<Customer[]>;
 
   // Order operations
   getOrder(id: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrder(id: string, order: Partial<InsertOrder>): Promise<Order>;
   deleteOrder(id: string): Promise<void>;
-  getOrders(): Promise<Order[]>;
+  getOrders(userRegionId?: string): Promise<Order[]>;
 
   // Region operations
   getRegion(id: string): Promise<Region | undefined>;
@@ -99,7 +99,10 @@ export class DatabaseStorage implements IStorage {
     await db.delete(users).where(eq(users.id, id));
   }
 
-  async getUsers(): Promise<User[]> {
+  async getUsers(userRegionId?: string): Promise<User[]> {
+    if (userRegionId) {
+      return await db.select().from(users).where(eq(users.regionId, userRegionId)).orderBy(desc(users.username));
+    }
     return await db.select().from(users).orderBy(desc(users.username));
   }
 
@@ -123,7 +126,10 @@ export class DatabaseStorage implements IStorage {
     await db.delete(customers).where(eq(customers.id, id));
   }
 
-  async getCustomers(): Promise<Customer[]> {
+  async getCustomers(userRegionId?: string): Promise<Customer[]> {
+    if (userRegionId) {
+      return await db.select().from(customers).where(eq(customers.regionId, userRegionId)).orderBy(desc(customers.name));
+    }
     return await db.select().from(customers).orderBy(desc(customers.name));
   }
 
@@ -147,7 +153,15 @@ export class DatabaseStorage implements IStorage {
     await db.delete(orders).where(eq(orders.id, id));
   }
 
-  async getOrders(): Promise<Order[]> {
+  async getOrders(userRegionId?: string): Promise<Order[]> {
+    if (userRegionId) {
+      // Filter orders by customer's region
+      return await db.select()
+        .from(orders)
+        .innerJoin(customers, eq(orders.customerId, customers.id))
+        .where(eq(customers.regionId, userRegionId))
+        .orderBy(desc(orders.date));
+    }
     return await db.select().from(orders).orderBy(desc(orders.date));
   }
 
