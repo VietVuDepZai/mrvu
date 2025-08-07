@@ -27,46 +27,51 @@ export default function Customers() {
       queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       toast({
-        title: "Success",
-        description: "Customer deleted successfully",
+        title: "Thành công",
+        description: "Xoá khách hàng thành công",
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to delete customer",
+        title: "Lỗi",
+        description: "Không thể xoá khách hàng",
         variant: "destructive",
       });
     },
   });
 
   const filteredCustomers = customers.filter((customer: any) =>
-    customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    customer.phone.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    customer.address.toLowerCase().includes(searchTerm.toLowerCase())
+    customer.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    customer.phone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    customer.address?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this customer?")) {
+    if (confirm("Bạn có chắc chắn muốn xoá khách hàng này không?")) {
       deleteCustomerMutation.mutate(id);
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Tiêu đề & Nút thêm khách hàng */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
-          <p className="text-gray-600">Manage your customer database and contact information</p>
+          <h1 className="text-2xl font-bold text-gray-900">Khách hàng</h1>
+          <p className="text-gray-600">
+            Quản lý danh sách và thông tin liên hệ của khách hàng
+          </p>
         </div>
-        <Button onClick={() => setIsCreateModalOpen(true)} className="flex items-center space-x-2">
+        <Button
+          onClick={() => setIsCreateModalOpen(true)}
+          className="flex items-center space-x-2"
+        >
           <Plus className="w-4 h-4" />
-          <span>New Customer</span>
+          <span>Thêm khách hàng</span>
         </Button>
       </div>
 
-      {/* Search and Filters */}
+      {/* Tìm kiếm & Bộ lọc */}
       <Card>
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row gap-4">
@@ -74,7 +79,7 @@ export default function Customers() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 type="text"
-                placeholder="Search customers by name, phone, or address..."
+                placeholder="Tìm theo tên, số điện thoại hoặc địa chỉ..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -82,26 +87,26 @@ export default function Customers() {
             </div>
             <div className="flex gap-2">
               <select className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                <option>All Status</option>
-                <option>Active</option>
-                <option>Inactive</option>
+                <option>Tất cả trạng thái</option>
+                <option>Đang hoạt động</option>
+                <option>Ngưng hoạt động</option>
               </select>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Customers Table */}
+      {/* Bảng khách hàng */}
       <Card>
         <CardHeader>
-          <CardTitle>All Customers ({filteredCustomers.length})</CardTitle>
+          <CardTitle>Tất cả khách hàng ({filteredCustomers.length})</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-6 text-center">Loading customers...</div>
+            <div className="p-6 text-center">Đang tải danh sách khách hàng...</div>
           ) : (
-            <CustomersTable 
-              customers={filteredCustomers} 
+            <CustomersTable
+              customers={filteredCustomers}
               onEdit={setEditingCustomer}
               onDelete={handleDelete}
             />
@@ -109,7 +114,7 @@ export default function Customers() {
         </CardContent>
       </Card>
 
-      {/* Create/Edit Modal */}
+      {/* Modal tạo / chỉnh sửa khách hàng */}
       <CustomerModal
         isOpen={isCreateModalOpen || !!editingCustomer}
         onClose={() => {

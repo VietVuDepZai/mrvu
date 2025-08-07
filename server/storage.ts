@@ -20,7 +20,7 @@ export interface IStorage {
   createCustomer(customer: InsertCustomer): Promise<Customer>;
   updateCustomer(id: string, customer: Partial<InsertCustomer>): Promise<Customer>;
   deleteCustomer(id: string): Promise<void>;
-  getCustomers(userRegionId?: string): Promise<Customer[]>;
+  getCustomers(): Promise<Customer[]>;
 
   // Order operations
   getOrder(id: string): Promise<Order | undefined>;
@@ -126,12 +126,13 @@ export class DatabaseStorage implements IStorage {
     await db.delete(customers).where(eq(customers.id, id));
   }
 
-  async getCustomers(userRegionId?: string): Promise<Customer[]> {
-    if (userRegionId) {
-      return await db.select().from(customers).where(eq(customers.regionId, userRegionId)).orderBy(desc(customers.name));
-    }
-    return await db.select().from(customers).orderBy(desc(customers.name));
+  async getCustomers(): Promise<Customer[]> {
+    return await db
+      .select()
+      .from(customers)
+      .orderBy(desc(customers.name));
   }
+
 
   // Order operations
   async getOrder(id: string): Promise<Order | undefined> {
@@ -153,17 +154,18 @@ export class DatabaseStorage implements IStorage {
     await db.delete(orders).where(eq(orders.id, id));
   }
 
-  async getOrders(userRegionId?: string): Promise<Order[]> {
-    if (userRegionId) {
-      // Filter orders by customer's region
-      return await db.select()
-        .from(orders)
-        .innerJoin(customers, eq(orders.customerId, customers.id))
-        .where(eq(customers.regionId, userRegionId))
-        .orderBy(desc(orders.date));
+    async getOrders(userRegionId?: string): Promise<Order[]> {
+      if (userRegionId) {
+        return await db.select()
+          .from(orders)
+          .innerJoin(branches, eq(orders.branchId, branches.id))
+          .where(eq(branches.regionId, userRegionId))
+          .orderBy(desc(orders.date));
+      }
+
+      return await db.select().from(orders).orderBy(desc(orders.date));
     }
-    return await db.select().from(orders).orderBy(desc(orders.date));
-  }
+
 
   // Region operations
   async getRegion(id: string): Promise<Region | undefined> {

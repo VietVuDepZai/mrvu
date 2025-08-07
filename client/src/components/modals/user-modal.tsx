@@ -43,15 +43,15 @@ export default function UserModal({ isOpen, onClose, user }: UserModalProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       toast({
-        title: "Success",
-        description: "User created successfully",
+        title: "Thành công",
+        description: "Tài khoản đã được tạo thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to create user",
+        title: "Lỗi",
+        description: "Tạo tài khoản thất bại",
         variant: "destructive",
       });
     },
@@ -62,15 +62,15 @@ export default function UserModal({ isOpen, onClose, user }: UserModalProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       toast({
-        title: "Success",
-        description: "User updated successfully",
+        title: "Thành công",
+        description: "Cập nhật tài khoản thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to update user",
+        title: "Lỗi",
+        description: "Cập nhật tài khoản thất bại",
         variant: "destructive",
       });
     },
@@ -80,7 +80,7 @@ export default function UserModal({ isOpen, onClose, user }: UserModalProps) {
     if (user) {
       setFormData({
         username: user.username,
-        password: "", // Don't show existing password
+        password: "",
         positionId: user.positionId || "",
         regionId: user.regionId || "",
         isActive: user.isActive,
@@ -98,8 +98,6 @@ export default function UserModal({ isOpen, onClose, user }: UserModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Don't send empty password for updates
     const dataToSend = user && !formData.password 
       ? { ...formData, password: undefined } 
       : formData;
@@ -119,38 +117,43 @@ export default function UserModal({ isOpen, onClose, user }: UserModalProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{user ? "Edit User" : "Create New User"}</DialogTitle>
+          <DialogTitle>{user ? "Chỉnh sửa người dùng" : "Tạo người dùng mới"}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="username">Username</Label>
+            <Label htmlFor="username">Tên đăng nhập</Label>
             <Input
               id="username"
               value={formData.username}
               onChange={(e) => handleInputChange("username", e.target.value)}
-              placeholder="Enter username"
+              placeholder="Nhập tên đăng nhập"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password {user && "(leave blank to keep current)"}</Label>
+            <Label htmlFor="password">
+              Mật khẩu {user && "(để trống nếu không muốn thay đổi)"}
+            </Label>
             <Input
               id="password"
               type="password"
               value={formData.password}
               onChange={(e) => handleInputChange("password", e.target.value)}
-              placeholder="Enter password"
+              placeholder="Nhập mật khẩu"
               required={!user}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="position">Position</Label>
-            <Select value={formData.positionId} onValueChange={(value) => handleInputChange("positionId", value)}>
+            <Label htmlFor="position">Chức vụ</Label>
+            <Select
+              value={formData.positionId}
+              onValueChange={(value) => handleInputChange("positionId", value)}
+            >
               <SelectTrigger>
-                <SelectValue placeholder="Select Position" />
+                <SelectValue placeholder="Chọn chức vụ" />
               </SelectTrigger>
               <SelectContent>
                 {positions.map((position: any) => (
@@ -163,10 +166,13 @@ export default function UserModal({ isOpen, onClose, user }: UserModalProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="region">Region</Label>
-            <Select value={formData.regionId} onValueChange={(value) => handleInputChange("regionId", value)}>
+            <Label htmlFor="region">Khu vực</Label>
+            <Select
+              value={formData.regionId}
+              onValueChange={(value) => handleInputChange("regionId", value)}
+            >
               <SelectTrigger>
-                <SelectValue placeholder="Select Region" />
+                <SelectValue placeholder="Chọn khu vực" />
               </SelectTrigger>
               <SelectContent>
                 {regions.map((region: any) => (
@@ -184,18 +190,18 @@ export default function UserModal({ isOpen, onClose, user }: UserModalProps) {
               checked={formData.isActive}
               onCheckedChange={(checked) => handleInputChange("isActive", checked)}
             />
-            <Label htmlFor="isActive">Active User</Label>
+            <Label htmlFor="isActive">Kích hoạt tài khoản</Label>
           </div>
 
           <div className="flex justify-end space-x-3 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              Hủy
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={createUserMutation.isPending || updateUserMutation.isPending}
             >
-              {user ? "Update User" : "Create User"}
+              {user ? "Cập nhật" : "Tạo mới"}
             </Button>
           </div>
         </form>

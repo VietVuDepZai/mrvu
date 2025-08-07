@@ -27,14 +27,14 @@ export default function Users() {
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       toast({
-        title: "Success",
-        description: "User deleted successfully",
+        title: "Thành công",
+        description: "Xóa người dùng thành công",
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to delete user",
+        title: "Lỗi",
+        description: "Xóa người dùng thất bại",
         variant: "destructive",
       });
     },
@@ -45,7 +45,7 @@ export default function Users() {
   );
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this user?")) {
+    if (confirm("Bạn có chắc chắn muốn xóa người dùng này không?")) {
       deleteUserMutation.mutate(id);
     }
   };
@@ -55,12 +55,12 @@ export default function Users() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Users & Staff</h1>
-          <p className="text-gray-600">Manage system users, roles, and permissions</p>
+          <h1 className="text-2xl font-bold text-gray-900">Người dùng & Nhân viên</h1>
+          <p className="text-gray-600">Quản lý người dùng hệ thống, vai trò và quyền hạn</p>
         </div>
         <Button onClick={() => setIsCreateModalOpen(true)} className="flex items-center space-x-2">
           <Plus className="w-4 h-4" />
-          <span>New User</span>
+          <span>Thêm người dùng</span>
         </Button>
       </div>
 
@@ -72,7 +72,7 @@ export default function Users() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 type="text"
-                placeholder="Search users by username..."
+                placeholder="Tìm kiếm theo tên người dùng..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -80,15 +80,15 @@ export default function Users() {
             </div>
             <div className="flex gap-2">
               <select className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                <option>All Positions</option>
-                <option>Admin</option>
-                <option>Manager</option>
-                <option>Technician</option>
+                <option>Tất cả chức vụ</option>
+                <option>Quản trị viên</option>
+                <option>Quản lý</option>
+                <option>Kỹ thuật viên</option>
               </select>
               <select className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                <option>All Status</option>
-                <option>Active</option>
-                <option>Inactive</option>
+                <option>Tất cả trạng thái</option>
+                <option>Đang hoạt động</option>
+                <option>Không hoạt động</option>
               </select>
             </div>
           </div>
@@ -98,11 +98,11 @@ export default function Users() {
       {/* Users Table */}
       <Card>
         <CardHeader>
-          <CardTitle>All Users ({filteredUsers.length})</CardTitle>
+          <CardTitle>Tất cả người dùng ({filteredUsers.length})</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-6 text-center">Loading users...</div>
+            <div className="p-6 text-center">Đang tải người dùng...</div>
           ) : (
             <UsersTable 
               users={filteredUsers} 

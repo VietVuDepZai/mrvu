@@ -26,45 +26,48 @@ export default function CustomerModal({ isOpen, onClose, customer }: CustomerMod
     status: true,
   });
 
+  // Tạo khách hàng mới
   const createCustomerMutation = useMutation({
     mutationFn: api.createCustomer,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       toast({
-        title: "Success",
-        description: "Customer created successfully",
+        title: "Thành công",
+        description: "Đã tạo khách hàng thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to create customer",
+        title: "Lỗi",
+        description: "Không thể tạo khách hàng",
         variant: "destructive",
       });
     },
   });
 
+  // Cập nhật khách hàng hiện tại
   const updateCustomerMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => api.updateCustomer(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/customers"] });
       toast({
-        title: "Success",
-        description: "Customer updated successfully",
+        title: "Thành công",
+        description: "Đã cập nhật khách hàng thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to update customer",
+        title: "Lỗi",
+        description: "Không thể cập nhật khách hàng",
         variant: "destructive",
       });
     },
   });
 
+  // Gán dữ liệu khi sửa hoặc tạo mới
   useEffect(() => {
     if (customer) {
       setFormData({
@@ -83,9 +86,9 @@ export default function CustomerModal({ isOpen, onClose, customer }: CustomerMod
     }
   }, [customer]);
 
+  // Xử lý khi gửi form
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
     if (customer) {
       updateCustomerMutation.mutate({ id: customer.id, data: formData });
     } else {
@@ -93,6 +96,7 @@ export default function CustomerModal({ isOpen, onClose, customer }: CustomerMod
     }
   };
 
+  // Cập nhật dữ liệu từng trường
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
@@ -101,39 +105,39 @@ export default function CustomerModal({ isOpen, onClose, customer }: CustomerMod
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{customer ? "Edit Customer" : "Create New Customer"}</DialogTitle>
+          <DialogTitle>{customer ? "Chỉnh sửa khách hàng" : "Tạo khách hàng mới"}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">Họ tên</Label>
             <Input
               id="name"
               value={formData.name}
               onChange={(e) => handleInputChange("name", e.target.value)}
-              placeholder="Customer name"
+              placeholder="Tên khách hàng"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone</Label>
+            <Label htmlFor="phone">Số điện thoại</Label>
             <Input
               id="phone"
               value={formData.phone}
               onChange={(e) => handleInputChange("phone", e.target.value)}
-              placeholder="+1 234 567 8900"
+              placeholder="+84 912 345 678"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="address">Address</Label>
+            <Label htmlFor="address">Địa chỉ</Label>
             <Textarea
               id="address"
               value={formData.address}
               onChange={(e) => handleInputChange("address", e.target.value)}
-              placeholder="Full address..."
+              placeholder="Địa chỉ đầy đủ..."
               rows={3}
               required
             />
@@ -145,18 +149,18 @@ export default function CustomerModal({ isOpen, onClose, customer }: CustomerMod
               checked={formData.status}
               onCheckedChange={(checked) => handleInputChange("status", checked)}
             />
-            <Label htmlFor="status">Active Customer</Label>
+            <Label htmlFor="status">Khách hàng đang hoạt động</Label>
           </div>
 
           <div className="flex justify-end space-x-3 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              Hủy
             </Button>
             <Button 
               type="submit" 
               disabled={createCustomerMutation.isPending || updateCustomerMutation.isPending}
             >
-              {customer ? "Update Customer" : "Create Customer"}
+              {customer ? "Cập nhật" : "Tạo mới"}
             </Button>
           </div>
         </form>

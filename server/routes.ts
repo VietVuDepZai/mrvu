@@ -36,10 +36,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Tên đăng nhập hoặc mật khẩu không đúng" });
       }
 
-      if (user.status !== "active") {
-        return res.status(401).json({ error: "Tài khoản đã bị vô hiệu hóa" });
-      }
-
       req.session.userId = user.id;
       req.session.user = user;
       
@@ -230,7 +226,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/orders", requireAuth, async (req, res) => {
     try {
       const currentUser = await storage.getUser(req.session.userId!);
-      const orders = await storage.getOrders(currentUser?.regionId);
+      const orders = await storage.getOrders(currentUser.regionId);
+      console.log(orders);
       res.json(orders);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch orders" });

@@ -1,3 +1,4 @@
+// Import các thư viện cần thiết từ React, react-query, các UI component và API
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+// Component chính quản lý chi nhánh và khu vực
 export default function Branches() {
+  // Trạng thái cho modal tạo/sửa chi nhánh, khu vực
   const [isCreateBranchModalOpen, setIsCreateBranchModalOpen] = useState(false);
   const [isCreateRegionModalOpen, setIsCreateRegionModalOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState<any>(null);
@@ -27,6 +30,7 @@ export default function Branches() {
   const [searchTerm, setSearchTerm] = useState("");
   const { toast } = useToast();
 
+  // Truy vấn dữ liệu từ server
   const { data: branches = [], isLoading: branchesLoading } = useQuery({
     queryKey: ["/api/branches"],
     queryFn: api.getBranches,
@@ -47,89 +51,96 @@ export default function Branches() {
     queryFn: api.getWorkTypes,
   });
 
+  // Xử lý xóa chi nhánh
   const deleteBranchMutation = useMutation({
     mutationFn: api.deleteBranch,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/branches"] });
       toast({
-        title: "Success",
-        description: "Branch deleted successfully",
+        title: "Thành công",
+        description: "Chi nhánh đã được xóa.",
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to delete branch",
+        title: "Lỗi",
+        description: "Xóa chi nhánh thất bại.",
         variant: "destructive",
       });
     },
   });
 
+  // Xử lý xóa khu vực
   const deleteRegionMutation = useMutation({
     mutationFn: api.deleteRegion,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/regions"] });
       queryClient.invalidateQueries({ queryKey: ["/api/branches"] });
       toast({
-        title: "Success",
-        description: "Region deleted successfully",
+        title: "Thành công",
+        description: "Khu vực đã được xóa.",
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to delete region",
+        title: "Lỗi",
+        description: "Xóa khu vực thất bại.",
         variant: "destructive",
       });
     },
   });
 
+  // Lọc chi nhánh theo từ khóa
   const filteredBranches = branches.filter((branch: any) =>
     branch.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // Lọc khu vực theo từ khóa
   const filteredRegions = regions.filter((region: any) =>
     region.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // Hành động xóa chi nhánh
   const handleDeleteBranch = (id: string) => {
-    if (confirm("Are you sure you want to delete this branch?")) {
+    if (confirm("Bạn có chắc chắn muốn xóa chi nhánh này?")) {
       deleteBranchMutation.mutate(id);
     }
   };
 
+  // Hành động xóa khu vực
   const handleDeleteRegion = (id: string) => {
-    if (confirm("Are you sure you want to delete this region?")) {
+    if (confirm("Bạn có chắc chắn muốn xóa khu vực này?")) {
       deleteRegionMutation.mutate(id);
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Tiêu đề */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Branches & Regions</h1>
-          <p className="text-gray-600">Manage organizational structure, regions, branches, and system settings</p>
+          <h1 className="text-2xl font-bold text-gray-900">Chi nhánh & Khu vực</h1>
+          <p className="text-gray-600">Quản lý cấu trúc tổ chức, khu vực, chi nhánh và cài đặt hệ thống</p>
         </div>
       </div>
 
+      {/* Tabs điều hướng */}
       <Tabs defaultValue="branches" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="branches">Branches</TabsTrigger>
-          <TabsTrigger value="regions">Regions</TabsTrigger>
-          <TabsTrigger value="positions">Positions</TabsTrigger>
-          <TabsTrigger value="work-types">Work Types</TabsTrigger>
+          <TabsTrigger value="branches">Chi nhánh</TabsTrigger>
+          <TabsTrigger value="regions">Khu vực</TabsTrigger>
+          <TabsTrigger value="positions">Chức danh</TabsTrigger>
+          <TabsTrigger value="work-types">Loại công việc</TabsTrigger>
         </TabsList>
 
-        {/* Branches Tab */}
+        {/* Tab Chi nhánh */}
         <TabsContent value="branches" className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 type="text"
-                placeholder="Search branches..."
+                placeholder="Tìm kiếm chi nhánh..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -137,35 +148,36 @@ export default function Branches() {
             </div>
             <Button onClick={() => setIsCreateBranchModalOpen(true)} className="flex items-center space-x-2">
               <Plus className="w-4 h-4" />
-              <span>New Branch</span>
+              <span>Chi nhánh mới</span>
             </Button>
           </div>
 
+          {/* Danh sách chi nhánh */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Building className="w-5 h-5" />
-                <span>All Branches ({filteredBranches.length})</span>
+                <span>Tất cả chi nhánh ({filteredBranches.length})</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               {branchesLoading ? (
-                <div className="p-6 text-center">Loading branches...</div>
+                <div className="p-6 text-center">Đang tải chi nhánh...</div>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-gray-50">
-                        <TableHead>Branch Name</TableHead>
-                        <TableHead>Region</TableHead>
-                        <TableHead>Actions</TableHead>
+                        <TableHead>Tên chi nhánh</TableHead>
+                        <TableHead>Khu vực</TableHead>
+                        <TableHead>Hành động</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {filteredBranches.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={3} className="text-center py-8 text-gray-500">
-                            No branches found
+                            Không tìm thấy chi nhánh
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -199,14 +211,14 @@ export default function Branches() {
           </Card>
         </TabsContent>
 
-        {/* Regions Tab */}
+        {/* Tab Khu vực */}
         <TabsContent value="regions" className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 type="text"
-                placeholder="Search regions..."
+                placeholder="Tìm kiếm khu vực..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -214,35 +226,36 @@ export default function Branches() {
             </div>
             <Button onClick={() => setIsCreateRegionModalOpen(true)} className="flex items-center space-x-2">
               <Plus className="w-4 h-4" />
-              <span>New Region</span>
+              <span>Khu vực mới</span>
             </Button>
           </div>
 
+          {/* Danh sách khu vực */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <MapPin className="w-5 h-5" />
-                <span>All Regions ({filteredRegions.length})</span>
+                <span>Tất cả khu vực ({filteredRegions.length})</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               {regionsLoading ? (
-                <div className="p-6 text-center">Loading regions...</div>
+                <div className="p-6 text-center">Đang tải khu vực...</div>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-gray-50">
-                        <TableHead>Region Name</TableHead>
-                        <TableHead>Branches Count</TableHead>
-                        <TableHead>Actions</TableHead>
+                        <TableHead>Tên khu vực</TableHead>
+                        <TableHead>Số chi nhánh</TableHead>
+                        <TableHead>Hành động</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {filteredRegions.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={3} className="text-center py-8 text-gray-500">
-                            No regions found
+                            Không tìm thấy khu vực
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -251,7 +264,7 @@ export default function Branches() {
                           return (
                             <TableRow key={region.id} className="hover:bg-gray-50">
                               <TableCell className="font-medium">{region.name}</TableCell>
-                              <TableCell>{branchCount} branches</TableCell>
+                              <TableCell>{branchCount} chi nhánh</TableCell>
                               <TableCell>
                                 <div className="flex items-center space-x-2">
                                   <Button variant="ghost" size="sm" onClick={() => setEditingRegion(region)}>
@@ -274,27 +287,27 @@ export default function Branches() {
           </Card>
         </TabsContent>
 
-        {/* Positions Tab */}
+        {/* Tab Chức danh */}
         <TabsContent value="positions" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>System Positions</CardTitle>
+              <CardTitle>Chức danh hệ thống</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-gray-50">
-                      <TableHead>Position Name</TableHead>
-                      <TableHead>Code</TableHead>
-                      <TableHead>Description</TableHead>
+                      <TableHead>Tên chức danh</TableHead>
+                      <TableHead>Mã</TableHead>
+                      <TableHead>Mô tả</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {positions.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={3} className="text-center py-8 text-gray-500">
-                          No positions found
+                          Không có chức danh nào
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -303,10 +316,10 @@ export default function Branches() {
                           <TableCell className="font-medium">{position.name}</TableCell>
                           <TableCell>{position.code}</TableCell>
                           <TableCell className="text-gray-500">
-                            {position.code === 0 && "System Administrator"}
-                            {position.code === 1 && "Group Administrator"}
-                            {position.code === 2 && "Manager"}
-                            {position.code >= 3 && "Technician/Staff Role"}
+                            {position.code === 0 && "Quản trị viên hệ thống"}
+                            {position.code === 1 && "Quản trị nhóm"}
+                            {position.code === 2 && "Quản lý khu vực"}
+                            {position.code >= 3 && "Nhân viên kỹ thuật hoặc vai trò khác"}
                           </TableCell>
                         </TableRow>
                       ))
@@ -318,33 +331,33 @@ export default function Branches() {
           </Card>
         </TabsContent>
 
-        {/* Work Types Tab */}
+        {/* Tab Loại công việc */}
         <TabsContent value="work-types" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Work Types</CardTitle>
+              <CardTitle>Loại công việc</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-gray-50">
-                      <TableHead>Work Type Name</TableHead>
-                      <TableHead>Assignments</TableHead>
+                      <TableHead>Tên công việc</TableHead>
+                      <TableHead>Ghi chú</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {workTypes.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={2} className="text-center py-8 text-gray-500">
-                          No work types found
+                          Không có loại công việc nào
                         </TableCell>
                       </TableRow>
                     ) : (
                       workTypes.map((workType: any) => (
                         <TableRow key={workType.id} className="hover:bg-gray-50">
                           <TableCell className="font-medium">{workType.name}</TableCell>
-                          <TableCell className="text-gray-500">Used in assignments</TableCell>
+                          <TableCell className="text-gray-500">Được dùng trong phân công</TableCell>
                         </TableRow>
                       ))
                     )}
@@ -356,7 +369,7 @@ export default function Branches() {
         </TabsContent>
       </Tabs>
 
-      {/* Modals */}
+      {/* Các modal tạo/sửa */}
       <BranchModal
         isOpen={isCreateBranchModalOpen || !!editingBranch}
         onClose={() => {

@@ -10,60 +10,68 @@ import { api } from "@/lib/api";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-export default function Assignments() {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [editingAssignment, setEditingAssignment] = useState<any>(null);
-  const [searchTerm, setSearchTerm] = useState("");
+export default function PhanCongCongViec() {
+  const [moModalTaoMoi, setMoModalTaoMoi] = useState(false);
+  const [phanCongDangChinhSua, setPhanCongDangChinhSua] = useState<any>(null);
+  const [tuKhoaTimKiem, setTuKhoaTimKiem] = useState("");
   const { toast } = useToast();
 
-  const { data: assignments = [], isLoading } = useQuery({
+  const { data: danhSachPhanCong = [], isLoading } = useQuery({
     queryKey: ["/api/assignments"],
     queryFn: api.getAssignments,
   });
 
-  const deleteAssignmentMutation = useMutation({
+  const xoaPhanCongMutation = useMutation({
     mutationFn: api.deleteAssignment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/assignments"] });
       toast({
-        title: "Success",
-        description: "Assignment deleted successfully",
+        title: "Thành công",
+        description: "Đã xoá phân công công việc.",
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to delete assignment",
+        title: "Lỗi",
+        description: "Xoá phân công thất bại.",
         variant: "destructive",
       });
     },
   });
 
-  const filteredAssignments = assignments.filter((assignment: any) =>
-    assignment.date.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Lọc danh sách theo từ khoá (tìm trong ngày, kỹ thuật viên, khách hàng, chi nhánh)
+  const danhSachLoc = danhSachPhanCong.filter((phanCong: any) => {
+    const keyword = tuKhoaTimKiem.toLowerCase();
 
-  const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this assignment?")) {
-      deleteAssignmentMutation.mutate(id);
+    return (
+      phanCong.date?.toLowerCase().includes(keyword) ||
+      phanCong.technician?.name?.toLowerCase().includes(keyword) ||
+      phanCong.customer?.name?.toLowerCase().includes(keyword) ||
+      phanCong.branch?.name?.toLowerCase().includes(keyword)
+    );
+  });
+
+  const handleXoaPhanCong = (id: string) => {
+    if (confirm("Bạn có chắc chắn muốn xoá phân công này không?")) {
+      xoaPhanCongMutation.mutate(id);
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Tiêu đề trang */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Work Assignments</h1>
-          <p className="text-gray-600">Schedule and manage technician work assignments</p>
+          <h1 className="text-2xl font-bold text-gray-900">Phân Công Công Việc</h1>
+          <p className="text-gray-600">Quản lý và lập lịch công việc cho kỹ thuật viên</p>
         </div>
-        <Button onClick={() => setIsCreateModalOpen(true)} className="flex items-center space-x-2">
+        <Button onClick={() => setMoModalTaoMoi(true)} className="flex items-center space-x-2">
           <Plus className="w-4 h-4" />
-          <span>New Assignment</span>
+          <span>Phân công mới</span>
         </Button>
       </div>
 
-      {/* Search and Filters */}
+      {/* Tìm kiếm và bộ lọc */}
       <Card>
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row gap-4">
@@ -71,9 +79,9 @@ export default function Assignments() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 type="text"
-                placeholder="Search assignments by date..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Tìm theo ngày, kỹ thuật viên, khách hàng hoặc chi nhánh..."
+                value={tuKhoaTimKiem}
+                onChange={(e) => setTuKhoaTimKiem(e.target.value)}
                 className="pl-10"
               />
             </div>
@@ -83,39 +91,39 @@ export default function Assignments() {
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <select className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                <option>All Technicians</option>
+                <option>Tất cả kỹ thuật viên</option>
               </select>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Assignments Table */}
+      {/* Bảng phân công */}
       <Card>
         <CardHeader>
-          <CardTitle>All Assignments ({filteredAssignments.length})</CardTitle>
+          <CardTitle>Tất cả phân công ({danhSachLoc.length})</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-6 text-center">Loading assignments...</div>
+            <div className="p-6 text-center">Đang tải dữ liệu...</div>
           ) : (
-            <AssignmentsTable 
-              assignments={filteredAssignments} 
-              onEdit={setEditingAssignment}
-              onDelete={handleDelete}
+            <AssignmentsTable
+              assignments={danhSachLoc}
+              onEdit={setPhanCongDangChinhSua}
+              onDelete={handleXoaPhanCong}
             />
           )}
         </CardContent>
       </Card>
 
-      {/* Create/Edit Modal */}
+      {/* Modal tạo / chỉnh sửa */}
       <AssignmentModal
-        isOpen={isCreateModalOpen || !!editingAssignment}
+        isOpen={moModalTaoMoi || !!phanCongDangChinhSua}
         onClose={() => {
-          setIsCreateModalOpen(false);
-          setEditingAssignment(null);
+          setMoModalTaoMoi(false);
+          setPhanCongDangChinhSua(null);
         }}
-        assignment={editingAssignment}
+        assignment={phanCongDangChinhSua}
       />
     </div>
   );

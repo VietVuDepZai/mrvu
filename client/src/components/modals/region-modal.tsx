@@ -26,15 +26,15 @@ export default function RegionModal({ isOpen, onClose, region }: RegionModalProp
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/regions"] });
       toast({
-        title: "Success",
-        description: "Region created successfully",
+        title: "Thành công",
+        description: "Khu vực đã được tạo thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to create region",
+        title: "Lỗi",
+        description: "Tạo khu vực thất bại",
         variant: "destructive",
       });
     },
@@ -45,15 +45,15 @@ export default function RegionModal({ isOpen, onClose, region }: RegionModalProp
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/regions"] });
       toast({
-        title: "Success",
-        description: "Region updated successfully",
+        title: "Thành công",
+        description: "Khu vực đã được cập nhật thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to update region",
+        title: "Lỗi",
+        description: "Cập nhật khu vực thất bại",
         variant: "destructive",
       });
     },
@@ -73,7 +73,7 @@ export default function RegionModal({ isOpen, onClose, region }: RegionModalProp
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (region) {
       updateRegionMutation.mutate({ id: region.id, data: formData });
     } else {
@@ -89,30 +89,30 @@ export default function RegionModal({ isOpen, onClose, region }: RegionModalProp
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{region ? "Edit Region" : "Create New Region"}</DialogTitle>
+          <DialogTitle>{region ? "Chỉnh sửa khu vực" : "Tạo khu vực mới"}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Region Name</Label>
+            <Label htmlFor="name">Tên khu vực</Label>
             <Input
               id="name"
               value={formData.name}
               onChange={(e) => handleInputChange("name", e.target.value)}
-              placeholder="Enter region name"
+              placeholder="Nhập tên khu vực"
               required
             />
           </div>
 
           <div className="flex justify-end space-x-3 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              Hủy
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={createRegionMutation.isPending || updateRegionMutation.isPending}
             >
-              {region ? "Update Region" : "Create Region"}
+              {region ? "Cập nhật" : "Tạo mới"}
             </Button>
           </div>
         </form>

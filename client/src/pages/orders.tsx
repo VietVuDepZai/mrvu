@@ -26,14 +26,14 @@ export default function Orders() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       toast({
-        title: "Success",
-        description: "Order deleted successfully",
+        title: "Thành công",
+        description: "Đã xóa đơn hàng thành công",
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to delete order",
+        title: "Lỗi",
+        description: "Không thể xóa đơn hàng",
         variant: "destructive",
       });
     },
@@ -46,26 +46,26 @@ export default function Orders() {
   );
 
   const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this order?")) {
+    if (confirm("Bạn có chắc chắn muốn xóa đơn hàng này không?")) {
       deleteOrderMutation.mutate(id);
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Tiêu đề */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Orders</h1>
-          <p className="text-gray-600">Manage your customer orders and track their progress</p>
+          <h1 className="text-2xl font-bold text-gray-900">Đơn hàng</h1>
+          <p className="text-gray-600">Quản lý đơn đặt hàng của khách và theo dõi tiến độ</p>
         </div>
         <Button onClick={() => setIsCreateModalOpen(true)} className="flex items-center space-x-2">
           <Plus className="w-4 h-4" />
-          <span>New Order</span>
+          <span>Thêm đơn hàng</span>
         </Button>
       </div>
 
-      {/* Search and Filters */}
+      {/* Tìm kiếm và bộ lọc */}
       <Card>
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row gap-4">
@@ -73,7 +73,7 @@ export default function Orders() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 type="text"
-                placeholder="Search orders by code, status, or product..."
+                placeholder="Tìm đơn hàng theo mã, trạng thái hoặc sản phẩm..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -81,34 +81,39 @@ export default function Orders() {
             </div>
             <div className="flex gap-2">
               <select className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                <option>All Status</option>
-                <option>Pending</option>
-                <option>In Progress</option>
-                <option>Completed</option>
+                <option>Tất cả trạng thái</option>
+                <option>Chờ xử lý</option>
+                <option>Đang thực hiện</option>
+                <option>Hoàn thành</option>
               </select>
               <select className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                <option>All Branches</option>
+                <option>Tất cả chi nhánh</option>
               </select>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Orders Table */}
+      {/* Bảng đơn hàng */}
       <Card>
         <CardHeader>
-          <CardTitle>All Orders ({filteredOrders.length})</CardTitle>
+          <CardTitle>Tất cả đơn hàng ({filteredOrders.length})</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-6 text-center">Loading orders...</div>
+            <div className="p-6 text-center">Đang tải đơn hàng...</div>
           ) : (
-            <OrdersTable orders={filteredOrders} showActions />
+            <OrdersTable
+              orders={filteredOrders}
+              showActions
+              onEdit={setEditingOrder}
+              onDelete={handleDelete}
+            />
           )}
         </CardContent>
       </Card>
 
-      {/* Create/Edit Modal */}
+      {/* Modal tạo / chỉnh sửa đơn hàng */}
       <OrderModal
         isOpen={isCreateModalOpen || !!editingOrder}
         onClose={() => {

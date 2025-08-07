@@ -7,7 +7,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Menu, Search, Bell, Plus, User, LogOut, Settings } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 
@@ -59,41 +58,13 @@ export default function Header({ onMenuClick }: HeaderProps) {
         </div>
         
         <div className="flex items-center space-x-4">
-          {/* Search Bar */}
-          <div className="relative hidden md:block">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="text-gray-400" />
-            </div>
-            <Input
-              type="text"
-              placeholder="Tìm kiếm đơn hàng, khách hàng..."
-              className="w-80 pl-10"
-            />
-          </div>
-          
-          {/* Notifications */}
-          <Button variant="ghost" size="sm" className="relative">
-            <Bell className="text-xl" />
-            <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-              3
-            </span>
-          </Button>
-          
-          {/* Quick Actions */}
-          <Button className="flex items-center space-x-2">
-            <Plus className="w-4 h-4" />
-            <span>Đơn hàng mới</span>
-          </Button>
+        
 
           {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                <Avatar className="h-8 w-8">
-                  <AvatarFallback>
-                    {user?.firstName?.[0]}{user?.lastName?.[0]}
-                  </AvatarFallback>
-                </Avatar>
+                <User className="text-gray-600 text-sm" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end" forceMount>

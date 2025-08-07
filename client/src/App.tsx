@@ -21,22 +21,16 @@ function Router() {
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
-      <Route path="/">
-        <ProtectedRoute>
-          <Layout>
-            <Switch>
-              <Route path="/" component={Dashboard} />
-              <Route path="/dashboard" component={Dashboard} />
-              <Route path="/orders" component={Orders} />
-              <Route path="/customers" component={Customers} />
-              <Route path="/users" component={Users} />
-              <Route path="/assignments" component={Assignments} />
-              <Route path="/branches" component={Branches} />
-              <Route component={NotFound} />
-            </Switch>
-          </Layout>
-        </ProtectedRoute>
-      </Route>
+      <ProtectedRoute>
+        <Layout>
+          <Route path="/" component={Dashboard} />
+          <Route path="/orders" component={Orders} />
+          <Route path="/customers" component={Customers} />
+          <Route path="/users" component={Users} />
+          <Route path="/assignments" component={Assignments} />
+          <Route path="/branches" component={Branches} />
+        </Layout>
+      </ProtectedRoute>
     </Switch>
   );
 }

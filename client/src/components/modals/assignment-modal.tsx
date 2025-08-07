@@ -1,11 +1,22 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/queryClient";
@@ -18,7 +29,11 @@ interface AssignmentModalProps {
   assignment?: TechnicianAssignment | null;
 }
 
-export default function AssignmentModal({ isOpen, onClose, assignment }: AssignmentModalProps) {
+export default function AssignmentModal({
+  isOpen,
+  onClose,
+  assignment,
+}: AssignmentModalProps) {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     date: "",
@@ -38,42 +53,45 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
     queryFn: api.getWorkTypes,
   });
 
-  // Filter users to show only technicians (you can adjust this based on your position codes)
+  // Lọc danh sách người dùng chỉ lấy kỹ thuật viên đang hoạt động
   const technicians = users.filter((user: any) => user.isActive);
 
+  // Tạo mới phân công
   const createAssignmentMutation = useMutation({
     mutationFn: api.createAssignment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/assignments"] });
       toast({
-        title: "Success",
-        description: "Assignment created successfully",
+        title: "Thành công",
+        description: "Tạo phân công thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to create assignment",
+        title: "Lỗi",
+        description: "Không thể tạo phân công",
         variant: "destructive",
       });
     },
   });
 
+  // Cập nhật phân công đã có
   const updateAssignmentMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => api.updateAssignment(id, data),
+    mutationFn: ({ id, data }: { id: string; data: any }) =>
+      api.updateAssignment(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/assignments"] });
       toast({
-        title: "Success",
-        description: "Assignment updated successfully",
+        title: "Thành công",
+        description: "Cập nhật phân công thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to update assignment",
+        title: "Lỗi",
+        description: "Không thể cập nhật phân công",
         variant: "destructive",
       });
     },
@@ -86,11 +104,11 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
         technicianId: assignment.technicianId,
         overtime: assignment.overtime,
         travel: assignment.travel,
-        workTypeIds: [], // You'll need to fetch the related work types
+        workTypeIds: [], // Cần lấy thêm loại công việc liên quan nếu có
       });
     } else {
       setFormData({
-        date: new Date().toISOString().split('T')[0],
+        date: new Date().toISOString().split("T")[0],
         technicianId: "",
         overtime: false,
         travel: false,
@@ -101,7 +119,7 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const assignmentData = {
       date: formData.date,
       technicianId: formData.technicianId,
@@ -117,15 +135,15 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
   };
 
   const handleInputChange = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleWorkTypeChange = (workTypeId: string, checked: boolean) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       workTypeIds: checked
         ? [...prev.workTypeIds, workTypeId]
-        : prev.workTypeIds.filter(id => id !== workTypeId)
+        : prev.workTypeIds.filter((id) => id !== workTypeId),
     }));
   };
 
@@ -133,12 +151,14 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{assignment ? "Edit Assignment" : "Create New Assignment"}</DialogTitle>
+          <DialogTitle>
+            {assignment ? "Chỉnh sửa phân công" : "Tạo phân công mới"}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="date">Date</Label>
+            <Label htmlFor="date">Ngày</Label>
             <Input
               id="date"
               type="date"
@@ -149,10 +169,13 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="technician">Technician</Label>
-            <Select value={formData.technicianId} onValueChange={(value) => handleInputChange("technicianId", value)}>
+            <Label htmlFor="technician">Kỹ thuật viên</Label>
+            <Select
+              value={formData.technicianId}
+              onValueChange={(value) => handleInputChange("technicianId", value)}
+            >
               <SelectTrigger>
-                <SelectValue placeholder="Select Technician" />
+                <SelectValue placeholder="Chọn kỹ thuật viên" />
               </SelectTrigger>
               <SelectContent>
                 {technicians.map((technician: any) => (
@@ -165,14 +188,16 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
           </div>
 
           <div className="space-y-3">
-            <Label>Work Types</Label>
+            <Label>Loại công việc</Label>
             <div className="grid grid-cols-1 gap-2 max-h-32 overflow-y-auto">
               {workTypes.map((workType: any) => (
                 <div key={workType.id} className="flex items-center space-x-2">
                   <Checkbox
                     id={workType.id}
                     checked={formData.workTypeIds.includes(workType.id)}
-                    onCheckedChange={(checked) => handleWorkTypeChange(workType.id, checked as boolean)}
+                    onCheckedChange={(checked) =>
+                      handleWorkTypeChange(workType.id, checked as boolean)
+                    }
                   />
                   <Label htmlFor={workType.id} className="text-sm font-normal">
                     {workType.name}
@@ -189,7 +214,7 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
                 checked={formData.overtime}
                 onCheckedChange={(checked) => handleInputChange("overtime", checked)}
               />
-              <Label htmlFor="overtime">Overtime Work</Label>
+              <Label htmlFor="overtime">Làm ngoài giờ</Label>
             </div>
 
             <div className="flex items-center space-x-2">
@@ -198,19 +223,21 @@ export default function AssignmentModal({ isOpen, onClose, assignment }: Assignm
                 checked={formData.travel}
                 onCheckedChange={(checked) => handleInputChange("travel", checked)}
               />
-              <Label htmlFor="travel">Travel Required</Label>
+              <Label htmlFor="travel">Yêu cầu di chuyển</Label>
             </div>
           </div>
 
           <div className="flex justify-end space-x-3 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              Hủy
             </Button>
-            <Button 
-              type="submit" 
-              disabled={createAssignmentMutation.isPending || updateAssignmentMutation.isPending}
+            <Button
+              type="submit"
+              disabled={
+                createAssignmentMutation.isPending || updateAssignmentMutation.isPending
+              }
             >
-              {assignment ? "Update Assignment" : "Create Assignment"}
+              {assignment ? "Cập nhật" : "Tạo mới"}
             </Button>
           </div>
         </form>

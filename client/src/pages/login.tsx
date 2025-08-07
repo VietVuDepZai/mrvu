@@ -4,7 +4,13 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
@@ -25,10 +31,13 @@ export default function Login() {
         title: "Thành công",
         description: "Đăng nhập thành công",
       });
-      setLocation("/dashboard");
+      setFormData({ username: "", password: "" });
+      setLocation("/");
     },
     onError: (error: any) => {
-      setError(error.message || "Đăng nhập thất bại");
+      const message =
+        error?.response?.data?.error || error.message || "Đăng nhập thất bại";
+      setError(message);
     },
   });
 
@@ -39,24 +48,30 @@ export default function Login() {
   };
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div  style={{
+    backgroundImage: 'url("https://mrvu-fan.com/wp-content/uploads/2021/10/ngoi-sao-mua-quat-mrvu-scaled.jpg")',
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+  }} className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-gray-900">MrVu CRM</CardTitle>
+          <CardTitle className="text-2xl font-bold text-gray-900">
+            MrVu CRM
+          </CardTitle>
           <CardDescription>Đăng nhập vào tài khoản của bạn</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
+                <AlertDescription>Kiểm tra lại xem bạn có quên mật khẩu không?</AlertDescription>
               </Alert>
             )}
-            
+
             <div className="space-y-2">
               <Label htmlFor="username">Tên đăng nhập</Label>
               <Input
@@ -81,8 +96,8 @@ export default function Login() {
               />
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full"
               disabled={loginMutation.isPending}
             >

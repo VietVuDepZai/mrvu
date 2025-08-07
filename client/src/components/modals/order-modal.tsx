@@ -61,15 +61,15 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       toast({
-        title: "Success",
-        description: "Order created successfully",
+        title: "Thành công",
+        description: "Tạo đơn hàng thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to create order",
+        title: "Lỗi",
+        description: "Không thể tạo đơn hàng",
         variant: "destructive",
       });
     },
@@ -80,15 +80,15 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       toast({
-        title: "Success",
-        description: "Order updated successfully",
+        title: "Thành công",
+        description: "Cập nhật đơn hàng thành công",
       });
       onClose();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to update order",
+        title: "Lỗi",
+        description: "Không thể cập nhật đơn hàng",
         variant: "destructive",
       });
     },
@@ -158,13 +158,13 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{order ? "Edit Order" : "Create New Order"}</DialogTitle>
+          <DialogTitle>{order ? "Chỉnh sửa đơn hàng" : "Tạo đơn hàng mới"}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label htmlFor="code">Order Code</Label>
+              <Label htmlFor="code">Mã đơn hàng</Label>
               <Input
                 id="code"
                 value={formData.code}
@@ -175,10 +175,10 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="branch">Branch</Label>
+              <Label htmlFor="branch">Chi nhánh</Label>
               <Select value={formData.branchId} onValueChange={(value) => handleInputChange("branchId", value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Branch" />
+                  <SelectValue placeholder="Chọn chi nhánh" />
                 </SelectTrigger>
                 <SelectContent>
                   {branches.map((branch: any) => (
@@ -191,10 +191,10 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="customer">Customer</Label>
+              <Label htmlFor="customer">Khách hàng</Label>
               <Select value={formData.customerId} onValueChange={(value) => handleInputChange("customerId", value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Customer" />
+                  <SelectValue placeholder="Chọn khách hàng" />
                 </SelectTrigger>
                 <SelectContent>
                   {customers.map((customer: any) => (
@@ -207,7 +207,7 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="date">Date</Label>
+              <Label htmlFor="date">Ngày</Label>
               <Input
                 id="date"
                 type="date"
@@ -218,10 +218,10 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="sale">Sales Representative</Label>
+              <Label htmlFor="sale">Nhân viên bán hàng</Label>
               <Select value={formData.saleId} onValueChange={(value) => handleInputChange("saleId", value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Sales Rep" />
+                  <SelectValue placeholder="Chọn nhân viên" />
                 </SelectTrigger>
                 <SelectContent>
                   {users.map((user: any) => (
@@ -234,10 +234,10 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="technician">Technician</Label>
+              <Label htmlFor="technician">Kỹ thuật viên</Label>
               <Select value={formData.technicianId} onValueChange={(value) => handleInputChange("technicianId", value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Technician" />
+                  <SelectValue placeholder="Chọn kỹ thuật viên" />
                 </SelectTrigger>
                 <SelectContent>
                   {users.map((user: any) => (
@@ -250,7 +250,7 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="productCode">Product Code</Label>
+              <Label htmlFor="productCode">Mã sản phẩm</Label>
               <Input
                 id="productCode"
                 value={formData.productCode}
@@ -261,7 +261,7 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="quantity">Quantity</Label>
+              <Label htmlFor="quantity">Số lượng</Label>
               <Input
                 id="quantity"
                 type="number"
@@ -273,27 +273,27 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone</Label>
+              <Label htmlFor="phone">Số điện thoại</Label>
               <Input
                 id="phone"
                 value={formData.phone}
                 onChange={(e) => handleInputChange("phone", e.target.value)}
-                placeholder="+1 234 567 8900"
+                placeholder="+84 123 456 789"
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="paymentMethod">Payment Method</Label>
+              <Label htmlFor="paymentMethod">Phương thức thanh toán</Label>
               <Select value={formData.paymentMethod} onValueChange={(value) => handleInputChange("paymentMethod", value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Payment Method" />
+                  <SelectValue placeholder="Chọn phương thức thanh toán" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cash">Cash</SelectItem>
-                  <SelectItem value="credit_card">Credit Card</SelectItem>
-                  <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
-                  <SelectItem value="check">Check</SelectItem>
+                  <SelectItem value="cash">Tiền mặt</SelectItem>
+                  <SelectItem value="credit_card">Thẻ tín dụng</SelectItem>
+                  <SelectItem value="bank_transfer">Chuyển khoản</SelectItem>
+                  <SelectItem value="check">Séc</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -301,24 +301,24 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">Địa chỉ</Label>
               <Textarea
                 id="address"
                 value={formData.address}
                 onChange={(e) => handleInputChange("address", e.target.value)}
-                placeholder="Full address..."
+                placeholder="Nhập địa chỉ đầy đủ..."
                 rows={2}
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="workContent">Work Content</Label>
+              <Label htmlFor="workContent">Nội dung công việc</Label>
               <Textarea
                 id="workContent"
                 value={formData.workContent}
                 onChange={(e) => handleInputChange("workContent", e.target.value)}
-                placeholder="Describe the work to be done..."
+                placeholder="Mô tả công việc cần thực hiện..."
                 rows={3}
                 required
               />
@@ -326,28 +326,28 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="workTime">Work Time</Label>
+                <Label htmlFor="workTime">Thời gian làm việc</Label>
                 <Input
                   id="workTime"
                   value={formData.workTime}
                   onChange={(e) => handleInputChange("workTime", e.target.value)}
-                  placeholder="e.g., 2-4 hours"
+                  placeholder="VD: 2-4 giờ"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="warehousePlace">Warehouse Place</Label>
+                <Label htmlFor="warehousePlace">Vị trí kho</Label>
                 <Input
                   id="warehousePlace"
                   value={formData.warehousePlace}
                   onChange={(e) => handleInputChange("warehousePlace", e.target.value)}
-                  placeholder="Warehouse location"
+                  placeholder="Vị trí kho hàng"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="warehouseLink">Warehouse Link</Label>
+              <Label htmlFor="warehouseLink">Liên kết kho</Label>
               <Input
                 id="warehouseLink"
                 type="url"
@@ -358,12 +358,12 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="note">Additional Notes</Label>
+              <Label htmlFor="note">Ghi chú thêm</Label>
               <Textarea
                 id="note"
                 value={formData.note}
                 onChange={(e) => handleInputChange("note", e.target.value)}
-                placeholder="Any additional notes..."
+                placeholder="Ghi chú thêm nếu có..."
                 rows={3}
               />
             </div>
@@ -371,13 +371,13 @@ export default function OrderModal({ isOpen, onClose, order }: OrderModalProps) 
 
           <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              Hủy
             </Button>
             <Button 
               type="submit" 
               disabled={createOrderMutation.isPending || updateOrderMutation.isPending}
             >
-              {order ? "Update Order" : "Create Order"}
+              {order ? "Cập nhật đơn hàng" : "Tạo đơn hàng"}
             </Button>
           </div>
         </form>

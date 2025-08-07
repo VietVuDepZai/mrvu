@@ -13,7 +13,8 @@ import { Order } from "@shared/schema";
 
 interface OrdersTableProps {
   orders: Order[];
-  showActions?: boolean;
+  onEdit: (order: Order) => void;
+  onDelete: (id: string) => void;
 }
 
 const getStatusColor = (status: string) => {
@@ -29,26 +30,26 @@ const getStatusColor = (status: string) => {
   }
 };
 
-export default function OrdersTable({ orders, showActions = false }: OrdersTableProps) {
+export default function OrdersTable({ orders, onEdit, onDelete }: OrdersTableProps) {
   return (
     <div className="overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow className="bg-gray-50">
-            <TableHead>Order Code</TableHead>
-            <TableHead>Customer</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Product</TableHead>
-            <TableHead>Quantity</TableHead>
-            {showActions && <TableHead>Actions</TableHead>}
+            <TableHead>Mã đơn hàng</TableHead>
+            <TableHead>Khách hàng</TableHead>
+            <TableHead>Trạng thái</TableHead>
+            <TableHead>Ngày đặt</TableHead>
+            <TableHead>Sản phẩm</TableHead>
+            <TableHead>Số lượng</TableHead>
+            <TableHead>Hành động</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {orders.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={showActions ? 7 : 6} className="text-center py-8 text-gray-500">
-                No orders found
+              <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                Không có đơn hàng nào
               </TableCell>
             </TableRow>
           ) : (
@@ -56,10 +57,8 @@ export default function OrdersTable({ orders, showActions = false }: OrdersTable
               <TableRow key={order.id} className="hover:bg-gray-50">
                 <TableCell className="font-medium">{order.code}</TableCell>
                 <TableCell>
-                  <div>
-                    <div className="text-sm text-gray-900">Customer</div>
-                    <div className="text-sm text-gray-500">{order.phone}</div>
-                  </div>
+                  <div className="text-sm text-gray-900">{order.code}</div>
+                  <div className="text-sm text-gray-500">{order.phone}</div>
                 </TableCell>
                 <TableCell>
                   <Badge className={getStatusColor(order.status)}>
@@ -69,21 +68,24 @@ export default function OrdersTable({ orders, showActions = false }: OrdersTable
                 <TableCell className="text-sm text-gray-500">{order.date}</TableCell>
                 <TableCell className="text-sm">{order.productCode}</TableCell>
                 <TableCell className="text-sm">{order.quantity}</TableCell>
-                {showActions && (
-                  <TableCell>
-                    <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="sm">
-                        <Edit className="w-4 h-4 text-blue-600" />
-                      </Button>
-                      <Button variant="ghost" size="sm">
-                        <Eye className="w-4 h-4 text-gray-600" />
-                      </Button>
-                      <Button variant="ghost" size="sm">
-                        <Trash2 className="w-4 h-4 text-red-600" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                )}
+                <TableCell>
+                  <div className="flex items-center space-x-2">
+                    <Button variant="ghost" size="sm" onClick={() => onEdit(order)}>
+                      <Edit className="w-4 h-4 text-blue-600" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        if (confirm("Bạn có chắc chắn muốn xoá đơn hàng này?")) {
+                          onDelete(order.id);
+                        }
+                      }}
+                    >
+                      <Trash2 className="w-4 h-4 text-red-600" />
+                    </Button>
+                  </div>
+                </TableCell>
               </TableRow>
             ))
           )}
